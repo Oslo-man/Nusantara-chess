@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <title>NusantaraChess — Bermain, berlatih, dan belajar catur</title>
+  <meta name="description" content="NusantaraChess: bermain online dengan rating Elo, berlatih melawan karakter bot, kerjakan puzzle personal, dan bedah partaimu dengan Game Review bertenaga Stockfish.">
+
+  <!-- SEO:BEGIN (dihasilkan oleh tools/build-seo.js - lihat README) -->
+  <link rel="canonical" href="https://nusantara-chess.vercel.app/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="application-name" content="NusantaraChess">
+  <meta name="apple-mobile-web-app-title" content="NusantaraChess">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NusantaraChess">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:url" content="https://nusantara-chess.vercel.app/">
+  <meta property="og:title" content="NusantaraChess — Bermain, berlatih, dan belajar catur">
+  <meta property="og:description" content="NusantaraChess: bermain online dengan rating Elo, berlatih melawan karakter bot, kerjakan puzzle personal, dan bedah partaimu dengan Game Review bertenaga Stockfish.">
+  <meta property="og:image" content="https://nusantara-chess.vercel.app/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ikon kuda catur NusantaraChess">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NusantaraChess — Bermain, berlatih, dan belajar catur">
+  <meta name="twitter:description" content="NusantaraChess: bermain online dengan rating Elo, berlatih melawan karakter bot, kerjakan puzzle personal, dan bedah partaimu dengan Game Review bertenaga Stockfish.">
+  <meta name="twitter:image" content="https://nusantara-chess.vercel.app/og-image.png">
+  <meta name="twitter:image:alt" content="Ikon kuda catur NusantaraChess">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://nusantara-chess.vercel.app/#website",
+        "url": "https://nusantara-chess.vercel.app/",
+        "name": "NusantaraChess",
+        "alternateName": [
+          "Nusantara Chess",
+          "Nusantara Chess Indonesia"
+        ],
+        "description": "NusantaraChess: bermain online dengan rating Elo, berlatih melawan karakter bot, kerjakan puzzle personal, dan bedah partaimu dengan Game Review bertenaga Stockfish.",
+        "inLanguage": "id"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://nusantara-chess.vercel.app/#app",
+        "url": "https://nusantara-chess.vercel.app/",
+        "name": "NusantaraChess",
+        "alternateName": [
+          "Nusantara Chess",
+          "Nusantara Chess Indonesia"
+        ],
+        "description": "NusantaraChess: bermain online dengan rating Elo, berlatih melawan karakter bot, kerjakan puzzle personal, dan bedah partaimu dengan Game Review bertenaga Stockfish.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "id",
+        "isPartOf": {
+          "@id": "https://nusantara-chess.vercel.app/#website"
+        }
+      }
+    ]
+  }
+  </script>
+  <!-- SEO:END -->
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+</head>
+<body>
+  <!-- NOSCRIPT:BEGIN (dihasilkan oleh tools/build-seo.js - lihat README) -->
+  <noscript>
+    <main>
+      <h1>NusantaraChess — Catur Indonesia, dari latihan sampai rating</h1>
+      <p>NusantaraChess: bermain online dengan rating Elo, berlatih melawan karakter bot, kerjakan puzzle personal, dan bedah partaimu dengan Game Review bertenaga Stockfish.</p>
+      <ul>
+        <li>Bermain online dengan sistem rating Elo (Bullet, Blitz, Rapid) dan validasi langkah di server.</li>
+        <li>Latihan melawan karakter bot Fahri, Adit, Dimas, dan Udin.</li>
+        <li>Puzzle personal dari basis data posisi Lichess.</li>
+        <li>Game Review dengan analisis Stockfish: akurasi, klasifikasi langkah, dan estimasi rating performa.</li>
+      </ul>
+      <p>NusantaraChess membutuhkan JavaScript untuk dimainkan. Aktifkan JavaScript di peramban Anda untuk masuk atau mendaftar.</p>
+    </main>
+  </noscript>
+  <!-- NOSCRIPT:END -->
+  <div id="app-root"><div class="app-shell"><div class="app-content"><div id="route-outlet"></div></div></div></div>
+
+  <!-- Alamat API: lihat apiBase() di src/app/lib/api-client.ts (produksi: /api satu origin; dev: hostname:3000). -->
+  <!-- Aplikasi React/TSX (src/app -> dist/app/main.js, dibangun esbuild lewat `npm run build`):
+       router SPA, semua halaman, bahasa/terjemahan, dan klien API dalam satu bundel. Hanya skrip vendor
+       (chess.js, Stockfish) yang dimuat terpisah, per halaman, oleh `useRuntime`. -->
+  <script src="/app/main.js"></script>
+</body>
+</html>

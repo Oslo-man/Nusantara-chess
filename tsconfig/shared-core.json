@@ -1,0 +1,12 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "moduleDetection": "force",
+    "types": ["node"]
+  },
+  "include": [
+    "../src/types/window.d.ts",
+    "../src/types/chess-exports.d.ts",
+    "../shared/**/*.ts"
+  ]
+}

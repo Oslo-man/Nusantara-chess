@@ -1,0 +1,46 @@
+# Migrasi ke React murni
+
+Masalah: React hanya jadi cangkang; skrip fitur (`src/features/**`) memegang DOM lewat `getElementById`/`innerHTML`.
+
+## Sudah murni React (`scripts: []` di routes.ts)
+`/`, `/play`, `/puzzles`, `/gamereview`, `/leaderboard`, `/library`, `/lessons`, `/lessons/:id`, `/profile`, `/profile/:username`, `/bot`.
+Kerangka situs: `App` → `SiteShell` (sidebar, topbar, bottombar, drawer, `#route-outlet`) → `Router` → halaman.
+
+## `/bot` (selesai)
+Controller murni `lib/bot/bot-game.ts` + UI `pages/bot/` (markup tabel sama dengan versi lama → tangkapan layar identik piksel dengan kode asli). Detail dan perbedaan disengaja: lihat bagian bawah. Tes: `test:bot` (17 e2e), `test:bot-game` (20), `test:bot-game:e2e` (4, mesin asli), `test:unit:chess` (9), `test:engine` (8).
+Perbedaan disengaja dari versi lama: (1) memilih kartu tidak lagi membuka sesi server; (2) undo/ganti-FEN sebagai hitam tidak lagi membuat mesin mencari langkah untuk sisi pemain (bug lama); (3) klik asal premove membatalkan, memilih bidak lain menggantikan premove; (4) toggle "analisis" tidak diport (tanpa tombol di markup = kode mati); (5) galat controller lewat `alert` sekali.
+
+## `/play` (selesai)
+`scripts: []`, `auth: "required"`. Controller murni `lib/play/play-game.ts` (lawan = Stockfish WASM di browser lewat `StockfishEngine` vendor, dimuat oleh `useRuntime(["stockfish"])`; server hanya validasi langkah + hasil/Elo). UI: `pages/play/` (`PlayPage` orkestrator, `GamePage`, `PlayBoard`, `MoveHistory`, `DashboardPage`, `TimeControlDropdown` terkontrol, `MatchmakingPage`, `SavedGamesPage`, `ReplayPage`, `AdminPanelSection`, `DashboardSettingsModal`, overlay). Penyimpanan lokal: `lib/play/saved-games.ts`. `src/features/play/0*.ts` dihapus (tersisa `piece-svg-and-sound.ts`, dipakai skrip bersama `pieces` oleh home/lessons).
+Markup/id/class sama dengan versi lama (CSS tidak berubah). Perbedaan disengaja: (1) tombol "Tawarkan remis" dihapus (di kode lama tanpa handler = kode mati); (2) seret memakai pointer events (`useBoardInteraction`) alih-alih HTML5 drag + touch manual; (3) ditambah tombol `#open-saved-games-btn` "Riwayat Permainan" di dasbor, karena halaman riwayat/replay lama tak punya pintu masuk (hapus bila tak diinginkan); (4) "Main Lagi" memakai kontrol waktu yang dipilih (termasuk kustom); (5) galat pencarian setelah dibatalkan tidak memunculkan alert.
+Tes: `node tests/e2e/play.mjs` (14 kasus, Stockfish palsu + API tiruan), `test:play-game` (14).
+
+## `/gamereview` (selesai)
+`scripts: []`, `auth: "required"`. Inti tanpa DOM di `lib/review/`: `review-controller.ts` (state + analisis langsung + penilaian langkah + ulasan penuh + impor), `tree.ts` (pohon variasi), `pgn.ts`, `openings.ts`, `sources.ts` (arsip Chess.com/Lichess), `categories.ts`, `report-card.ts`. UI di `pages/gamereview/` (satu `ReviewProvider`; `Board`, `Moves`, `Summary`, `EvalChart`, `Form`, `SelectGame`, dst.). Papan memakai `useBoardInteraction`. Skrip bersama yang tetap global (dimuat `useLegacyRuntime`): `chess.min.js` (`chessJs`), `engine-wrapper.js` (`reviewEngine`), `sound.js` (`reviewSound`); `piece-svg.js` dihapus (bidak dirender JSX). Status mesin kini event `nusantara:review-engine-status`, bukan tulis DOM.
+Perubahan disengaja: regex nama pembukaan dari `ECOUrl` diperbaiki (`bot.com` -> `chess.com`, kode lama tak pernah cocok); "Salin FEN" memakai toast.
+Tes: `node tests/e2e/gamereview.mjs` (17 kasus, Stockfish palsu + API tiruan), `gamereview-depth` (4).
+
+## `/puzzles` (selesai)
+`scripts: []`, `auth: "required"`. `src/features/puzzles/*` (15 skrip, ~200 KB, `getElementById`/`innerHTML`/`onclick` string/`window.*` global) dihapus, begitu juga `tsconfig/puzzles.json`, `legacy/route-init.ts`, dan langkah `inlineInit` di router. Inti tanpa DOM di `lib/puzzles/`: `puzzle-game.ts` (sesi, timer, validasi langkah via server, petunjuk, harian, hasil), `puzzle-review.ts` (daftar hasil, coba lagi, solusi, analisis bebas, Stockfish), `stockfish.ts` (worker CDN), `audio.ts`, `settings-store.ts` (formulir + skor tertinggi, kunci localStorage sama dengan versi lama), `scoring.ts`, `themes.ts`, `move-input.ts`, `i18n-data.ts`/`i18n.ts` (kamus id/en dipindah apa adanya; bahasa reaktif). UI di `pages/puzzles/`: `PuzzlesPage` (satu `PuzzlesContext`), `SetupScreen`/`SettingsGrid`/`ExtendedSettings` (formulir terkontrol), `PuzzleGameScreen`, `PuzzleBoard` (dipakai papan permainan & ulasan, memakai `useBoardInteraction`), `Overlays`, `ReviewScreen`, `ReviewDetailOverlay`. Markup/id/class sama dengan versi lama (CSS tidak berubah). Tes: `test:puzzles` (23 kasus, chess.js asli + API palsu).
+Perbedaan disengaja: (1) **review lama rusak**: server tidak pernah mengirim langkah solusi (`puzzle[2]` selalu `''`) dan FEN yang dikirim sudah setelah langkah pembuka lawan, jadi mode Coba lagi/Solusi tak bisa jalan dan warna/orientasi papan ulasan terbalik. Kini orientasi memakai `playerColor` dari server; tombol Coba lagi & Solusi hanya muncul bila ada langkah solusi (saat ini tidak ada, jadi hanya Analisis & Stockfish; butuh endpoint server bila ingin diaktifkan); (2) puzzle yang sudah selesai tidak tercatat ulang sebagai gagal bila permainan berakhir saat puzzle berikutnya dimuat; (3) mode harian tidak menyimpan skor tertinggi; (4) kembali ke pengaturan/permainan baru membatalkan langkah/animasi yang masih tertunda; (5) dialog promosi ditutup lewat `pointerdown` di luar (versi lama memakai `click`, yang menutup dialog seketika setelah dibuka); (6) seret memakai pointer events.
+Belum diverifikasi di peramban: Chromium Playwright tidak tersedia di lingkungan penulisan, jadi `test:e2e`/`test:react-pages` belum dijalankan (tes smoke "/puzzles" sudah diganti ke perilaku React). Jalankan `npm run build:web && npm run test:e2e && npm run test:react-pages` dan periksa /puzzles manual (seret bidak, promosi, ulasan, Stockfish).
+
+## `src/features/` dihapus (modul ES)
+Skrip global tanpa `import`/`export` yang menulis ke `window.NusantaraChess` sudah tidak ada. `features/gamereview/sound.ts` → `lib/review/review-sound.ts` dan `engine-wrapper.ts` → `lib/review/review-engine.ts` (modul ES; `reviewEngine` diekspor, `onReady` diisi controller; `SF_MODE` aman untuk SSR; `Chess` lewat `getChessCtor()` bukan global). `features/play/piece-svg-and-sound.ts` dihapus karena duplikat `lib/sounds.ts` dan `getPieceSvg()`. `engine-bridge.ts` kini hanya mengimpor keduanya. Pemuat `reviewSound`, `reviewEngine`, `pieces` di `legacy-runtime.ts` dihapus (tidak ada lagi skrip `/features/*.js`). Tes `gamereview-engine`/`gamereview-fallback` memuat modul lewat esbuild (instans baru per skenario). Catatan: `gamereview-i18n.mjs` gagal sejak zip asli ("Kedalaman analisis langsung" tidak ada terjemahan Inggris), tidak terkait perubahan ini.
+
+## `shared/*.ts` menjadi modul ES (tahap akhir migrasi)
+Tidak ada lagi skrip yang diambil lewat `fetch` lalu dieksekusi (`eval`/`<script>` inline) dan tidak ada `loaders` rute. Yang berubah: `shared/api-client` → `src/app/lib/api-client.ts` (aman SSR, tanpa efek saat import), `piece-set`/`image-resize` → `src/app/lib/`, `language`/`i18n*` → `src/app/i18n/` (`language.ts`, `dom-translate.ts`, `dict-*.ts`), `auth-gate`/`game-history` (tak terpakai) dihapus. Efek browser dipasang eksplisit dari `main.tsx` (`installLanguage`, `installI18n`, `installApiGlobals`, ...). `shared/chess-rules.ts` dan `countries.ts` tetap UMD karena server (CommonJS) memakai sumber yang sama; bundel React mengimpornya lewat interop CJS esbuild (`lib/runtime.ts`). Daftar bot satu sumber: `shared/bot-roster.json`. `lib/legacy-runtime.ts` diganti `lib/runtime.ts`; `useLegacyRuntime` → `useRuntime`, yang kini hanya menunggu skrip vendor (`chessJs`, `stockfish`). `window.NusantaraChess` tetap diisi (bahasa, api, router, i18n) hanya demi tes e2e dan konsol. Penjaga domain: `guard/boot-lock.ts` + pemeriksaan per permintaan di `api-client.ts` (keduanya lewat `guard/host.ts`), bukan lagi injeksi teks oleh `minify-dist`.
+
+## Pola
+- `lib/runtime.ts` pintu masuk bertipe ke modul bersama + skrip vendor; `lib/auth.ts`; `lib/useNav.ts`; `site-nav/`; pohon `SiteShell` selalu sama; template `<div id="app-root">…<div id="route-outlet">` tanpa spasi; data SSR di luar `#app-root`; preload renderToString dipindah ke `<head>`; `i18n/dom-translate.ts` menunda terjemahan sampai `nusantara:hydrated`; halaman = `Page` + `Main` + `useXxx`.
+- `components/chess/useBoardInteraction.ts` dipakai bersama papan lesson dan bot.
+
+## Temuan: aset yang tidak ikut di zip
+`public/vendor/stockfish/` dan `public/sounds/` kosong. Menghambat verifikasi `/gamereview` (analisis Stockfish) dan permainan nyata `/play`. Jika berkas itu disediakan, uji ujung ke ujung bisa dijalankan.
+
+## Sisa
+Tidak ada skrip global buatan sendiri yang tersisa. Yang masih global hanya berkas vendor (`chess.min.js`, `stockfish-wrapper.js`, mesin Worker).
+
+## Tes
+`test:react-pages` (19), `test:bot` (17), `test:bot-game` (20), `test:bot-game:e2e` (4), `test:play-game` (14), `test:unit:chess` (9), `test:engine` (8), `test:e2e` (smoke 35/35), `test:ssr` (48), `check:seo` (102).
+Gagal sejak sebelum migrasi (belum ditelusuri): `test:pieces`, satu kasus `test:unit` bawaan (terjemahan English "Kedalaman analisis langsung").
