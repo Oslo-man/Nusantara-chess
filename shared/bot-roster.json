@@ -1,0 +1,13 @@
+{
+  "_catatan": "Sumber tunggal daftar bot. id = kunci internal sekaligus nama gambar public/images/<id>.svg. archiveName = nama lawan di PGN arsip server bila berbeda dari name.",
+  "bots": [
+    { "id": "udin", "name": "Udin", "elo": 1250 },
+    { "id": "adit", "name": "Adit", "elo": 1000 },
+    { "id": "dimas", "name": "Dimas", "elo": 1650 },
+    { "id": "agus", "name": "Agus", "elo": 1600 },
+    { "id": "ilham", "name": "Ilham", "elo": 2450 },
+    { "id": "josep", "name": "Josep", "elo": 2200 },
+    { "id": "asep", "name": "Asep", "elo": 1850 },
+    { "id": "fahri", "name": "Fahri", "elo": 2300, "archiveName": "Fahri serius" }
+  ]
+}
